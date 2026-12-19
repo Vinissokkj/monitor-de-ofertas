@@ -1,0 +1,12 @@
+.env
+*.session
+*.session-journal
+*.db
+*.db-*
+*.log
+__pycache__/
+.pytest_cache/
+build/
+dist/
+*.exe
+.venv/
