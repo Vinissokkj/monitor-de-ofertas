@@ -1,4 +1,6 @@
-# Bot de Ofertas (Telegram → histórico de preços + alertas de preço)
+# Guia de uso
+
+O Monitor de Ofertas conecta na **sua conta** do Telegram, lê os grupos e canais em que você está, extrai os preços das ofertas e guarda tudo num banco local (`ofertas.db`).
 
 ## Aplicativo (MonitorDeOfertas.exe)
 
@@ -23,17 +25,14 @@ Só pode haver **um** Monitor aberto por vez (os dois brigariam pelo arquivo de 
 
 **Aviso do Windows SmartScreen:** como o `.exe` não é assinado digitalmente, na primeira vez o Windows pode mostrar "O Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**.
 
-**Gerar o `.exe` de novo** (depois de alterar o código):
+**Gerar o `.exe`:**
 ```powershell
 pip install -r requirements-build.txt
 .\build.ps1            # roda os testes, gera dist\MonitorDeOfertas.exe e copia para esta pasta
 ```
 (Feche o app antes, senão a cópia final falha. Se o PowerShell bloquear scripts: `powershell -ExecutionPolicy Bypass -File .\build.ps1`.)
 
-**Modo console** (sem interface gráfica) continua disponível: `python main.py` — veja abaixo. Não rode o console e o app ao mesmo tempo.
-
-
-Conecta na **sua conta** do Telegram, lê todos os grupos/canais em que você está, extrai os preços das ofertas e guarda num banco local (`ofertas.db`).
+**Modo console** (sem interface gráfica) continua disponível: `python -m monitor.main` — veja abaixo. Não rode o console e o app ao mesmo tempo.
 
 ## Instalação
 ```powershell
@@ -47,7 +46,7 @@ pip install -r requirements.txt
 
 ## Rodar
 ```powershell
-python main.py
+python -m monitor.main
 ```
 Na primeira vez ele pede seu telefone e o código de login do Telegram. Depois roda sozinho e carrega em segundo plano os últimos 30 dias dos grupos (`BACKFILL_DAYS`).
 
@@ -64,4 +63,4 @@ Na primeira vez ele pede seu telefone e o código de login do Telegram. Depois r
 
 As respostas do bot começam com 🤖. Os logs ficam em `bot.log`.
 
-> ⚠️ O arquivo `ofertas.session` dá acesso total à sua conta do Telegram — não compartilhe (já está no `.gitignore`).
+> **Atenção:** o arquivo `ofertas.session` dá acesso total à sua conta do Telegram — não compartilhe (já está no `.gitignore`).
