@@ -1,10 +1,10 @@
 """Hover do gráfico: funções puras (gui/chart_hover.py) e o PriceChart com eventos sintéticos."""
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from gui import chart_hover as ch
+from monitor.gui import chart_hover as ch
 
 
 @dataclass
@@ -17,7 +17,7 @@ class O:
 
 
 def utc(y, m, d, h=12, mi=0):
-    return datetime(y, m, d, h, mi, tzinfo=timezone.utc)
+    return datetime(y, m, d, h, mi, tzinfo=UTC)
 
 
 # ------------------------------------------------------------------ agrupamento
@@ -147,7 +147,7 @@ def chart():
     if not _tk_available():
         pytest.skip("Tk indisponível")
     ctk = pytest.importorskip("customtkinter")
-    from gui.chart import PriceChart
+    from monitor.gui.chart import PriceChart
     root = ctk.CTk()
     root.geometry("900x360")
     c = PriceChart(root)
@@ -193,7 +193,7 @@ def test_chart_hover_day_offer_click_and_leave(chart, monkeypatch):
     offer = chart._offers[i]
     assert chart.hover_text.splitlines()[2] == offer.title
     opened = []
-    monkeypatch.setattr("gui.chart.webbrowser.open", opened.append)
+    monkeypatch.setattr("monitor.gui.chart.webbrowser.open", opened.append)
     _move(chart, ox + 1, oy - 1, name="button_press_event", button=1)
     assert opened == [offer.link]
 

@@ -4,15 +4,15 @@ from __future__ import annotations
 import inspect
 import math
 import webbrowser
-from typing import Callable, Iterable
+from collections.abc import Callable, Iterable
 
 import customtkinter as ctk
 
-from alerts import parse_price as _core_parse_price
-from gui import theme
-from gui.chart import PriceChart
-from gui.helpers import fmt_datetime, fmt_int, fmt_money, parse_price_input
-from gui.login_bridge import PROMPTS
+from monitor.alerts import parse_price as _core_parse_price
+from monitor.gui import theme
+from monitor.gui.chart import PriceChart
+from monitor.gui.helpers import fmt_datetime, fmt_int, fmt_money, parse_price_input
+from monitor.gui.login_bridge import PROMPTS
 
 
 class LoginDialog(ctk.CTkToplevel):

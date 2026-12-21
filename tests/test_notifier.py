@@ -4,8 +4,7 @@ from unittest.mock import MagicMock
 import pytest
 import requests
 
-import config
-import notifier
+from monitor import config, notifier
 
 
 @pytest.fixture(autouse=True)
@@ -33,7 +32,7 @@ def test_callmebot_ok(monkeypatch):
     get = MagicMock(return_value=resp())
     monkeypatch.setattr(notifier.requests, "get", get)
 
-    assert asyncio.run(notifier.send_whatsapp("Olá & ação")) is True
+    assert asyncio.run(notifier.send_notification("Olá & ação")) is True
     args, kwargs = get.call_args
     assert args[0] == "https://api.callmebot.com/whatsapp.php"
     assert kwargs["params"] == {"phone": "+5521988887777", "text": "Olá & ação", "apikey": "123456"}
@@ -50,7 +49,7 @@ def test_callmebot_url_encoding(monkeypatch):
         seen["url"] = requests.Request("GET", url, params=params).prepare().url
         return resp()
     monkeypatch.setattr(notifier.requests, "get", fake_get)
-    asyncio.run(notifier.send_whatsapp("a & b ç"))
+    asyncio.run(notifier.send_notification("a & b ç"))
     assert "phone=%2B5521988887777" in seen["url"]
     assert "text=a+%26+b+%C3%A7" in seen["url"]
 
@@ -60,7 +59,7 @@ def test_callmebot_truncates(monkeypatch):
     monkeypatch.setattr(config, "CALLMEBOT_APIKEY", "k")
     get = MagicMock(return_value=resp())
     monkeypatch.setattr(notifier.requests, "get", get)
-    asyncio.run(notifier.send_whatsapp("palavra " * 500))
+    asyncio.run(notifier.send_notification("palavra " * 500))
     assert len(get.call_args.kwargs["params"]["text"]) <= notifier.MAX_LEN_CALLMEBOT
 
 
@@ -69,7 +68,7 @@ def test_callmebot_missing_key(monkeypatch, caplog):
     monkeypatch.setattr(config, "CALLMEBOT_APIKEY", "")
     get = MagicMock()
     monkeypatch.setattr(notifier.requests, "get", get)
-    assert asyncio.run(notifier.send_whatsapp("x")) is False
+    assert asyncio.run(notifier.send_notification("x")) is False
     get.assert_not_called()
     assert "CALLMEBOT_APIKEY" in caplog.text
 
@@ -79,7 +78,7 @@ def test_callmebot_error_body(monkeypatch):
     monkeypatch.setattr(config, "CALLMEBOT_APIKEY", "k")
     monkeypatch.setattr(notifier.requests, "get",
                         MagicMock(return_value=resp(200, "APIKey is invalid")))
-    assert asyncio.run(notifier.send_whatsapp("x")) is False
+    assert asyncio.run(notifier.send_notification("x")) is False
 
 
 def test_callmebot_network_error(monkeypatch):
@@ -87,7 +86,7 @@ def test_callmebot_network_error(monkeypatch):
     monkeypatch.setattr(config, "CALLMEBOT_APIKEY", "k")
     monkeypatch.setattr(notifier.requests, "get",
                         MagicMock(side_effect=requests.ConnectionError("sem rede")))
-    assert asyncio.run(notifier.send_whatsapp("x")) is False
+    assert asyncio.run(notifier.send_notification("x")) is False
 
 
 def test_twilio_ok(monkeypatch):
@@ -98,7 +97,7 @@ def test_twilio_ok(monkeypatch):
     post = MagicMock(return_value=resp(201, "{}"))
     monkeypatch.setattr(notifier.requests, "post", post)
 
-    assert asyncio.run(notifier.send_whatsapp("oi")) is True
+    assert asyncio.run(notifier.send_notification("oi")) is True
     args, kwargs = post.call_args
     assert args[0] == "https://api.twilio.com/2010-04-01/Accounts/AC123/Messages.json"
     assert kwargs["auth"] == ("AC123", "tok")
@@ -113,7 +112,7 @@ def test_twilio_from_without_prefix(monkeypatch):
     monkeypatch.setattr(config, "TWILIO_WHATSAPP_FROM", "+14155238886")
     post = MagicMock(return_value=resp(201, "{}"))
     monkeypatch.setattr(notifier.requests, "post", post)
-    asyncio.run(notifier.send_whatsapp("oi"))
+    asyncio.run(notifier.send_notification("oi"))
     assert post.call_args.kwargs["data"]["From"] == "whatsapp:+14155238886"
 
 
@@ -123,7 +122,7 @@ def test_twilio_missing_config(monkeypatch, caplog):
     monkeypatch.setattr(config, "TWILIO_AUTH_TOKEN", "")
     post = MagicMock()
     monkeypatch.setattr(notifier.requests, "post", post)
-    assert asyncio.run(notifier.send_whatsapp("oi")) is False
+    assert asyncio.run(notifier.send_notification("oi")) is False
     post.assert_not_called()
     assert "TWILIO_ACCOUNT_SID" in caplog.text
 
@@ -133,12 +132,12 @@ def test_twilio_http_error(monkeypatch):
     monkeypatch.setattr(config, "TWILIO_ACCOUNT_SID", "AC123")
     monkeypatch.setattr(config, "TWILIO_AUTH_TOKEN", "tok")
     monkeypatch.setattr(notifier.requests, "post", MagicMock(return_value=resp(401, "auth")))
-    assert asyncio.run(notifier.send_whatsapp("oi")) is False
+    assert asyncio.run(notifier.send_notification("oi")) is False
 
 
 def test_invalid_backend(monkeypatch):
     monkeypatch.setattr(config, "NOTIFY_BACKEND", "telegrafo")
-    assert asyncio.run(notifier.send_whatsapp("oi")) is False
+    assert asyncio.run(notifier.send_notification("oi")) is False
 
 
 def test_rate_limit_gap(monkeypatch):
@@ -150,7 +149,7 @@ def test_rate_limit_gap(monkeypatch):
 
     async def two():
         t0 = time.monotonic()
-        await asyncio.gather(notifier.send_whatsapp("a"), notifier.send_whatsapp("b"))
+        await asyncio.gather(notifier.send_notification("a"), notifier.send_notification("b"))
         return time.monotonic() - t0
     assert asyncio.run(two()) >= 0.25
 
@@ -162,7 +161,7 @@ def test_network_error_log_is_sanitized(monkeypatch, caplog):
            "&text=oi&apikey=987654")
     monkeypatch.setattr(notifier.requests, "get",
                         MagicMock(side_effect=requests.ConnectionError(f"Max retries: {url}")))
-    assert asyncio.run(notifier.send_whatsapp("x")) is False
+    assert asyncio.run(notifier.send_notification("x")) is False
     assert "ConnectionError" in caplog.text
     assert "987654" not in caplog.text and "apikey=" not in caplog.text.replace("apikey=***", "")
     assert "5521988887777" not in caplog.text

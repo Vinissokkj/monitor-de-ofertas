@@ -9,14 +9,14 @@ from tkinter import messagebox
 import customtkinter as ctk
 from PIL import Image
 
-from gui import theme
-from gui.alerts_tab import AlertsTab
-from gui.dialogs import LoginDialog, NewAlertDialog, RecordPriceDialog
-from gui.dispatcher import UiDispatcher
-from gui.helpers import RUNNING_STATES, LogBuffer, state_text, stats_text
-from gui.login_bridge import LoginBridge
-from gui.search_tab import SearchTab
-from gui.settings_tab import SettingsTab
+from monitor.gui import theme
+from monitor.gui.alerts_tab import AlertsTab
+from monitor.gui.dialogs import LoginDialog, NewAlertDialog, RecordPriceDialog
+from monitor.gui.dispatcher import UiDispatcher
+from monitor.gui.helpers import RUNNING_STATES, LogBuffer, state_text, stats_text
+from monitor.gui.login_bridge import LoginBridge
+from monitor.gui.search_tab import SearchTab
+from monitor.gui.settings_tab import SettingsTab
 
 log = logging.getLogger(__name__)
 
@@ -77,7 +77,7 @@ class AppWindow(ctk.CTk):
                 self.iconbitmap(str(icon))
                 # O CTk redefine o ícone após ~200 ms; reaplica depois disso.
                 self.after(300, lambda: self.iconbitmap(str(icon)))
-            except Exception:  # noqa: BLE001
+            except Exception:
                 log.debug("Não foi possível definir o ícone", exc_info=True)
 
     @staticmethod
@@ -96,7 +96,6 @@ class AppWindow(ctk.CTk):
         head.grid(row=0, column=0, sticky="ew")
         head.grid_columnconfigure(3, weight=1)
 
-        # Marca Radar de Preços com selo neon lime
         brand = ctk.CTkFrame(head, fg_color="transparent")
         brand.grid(row=0, column=0, padx=(18, 16), pady=12, sticky="w")
         icon_badge = ctk.CTkFrame(
@@ -403,7 +402,7 @@ class AppWindow(ctk.CTk):
         try:
             self.service.start(self.bridge.ask_phone, self.bridge.ask_code,
                                self.bridge.ask_password)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             log.exception("Falha ao iniciar o monitor")
             self._on_state("erro", str(exc))
 
@@ -541,7 +540,7 @@ class AppWindow(ctk.CTk):
     def _open_log_file(self) -> None:
         path = self.backend.base_dir / "bot.log"
         if path.exists():
-            os.startfile(str(path))  # noqa: S606 (Windows)
+            os.startfile(str(path))
         else:
             messagebox.showinfo("Log", "O arquivo bot.log ainda não existe.", parent=self)
 
@@ -587,7 +586,7 @@ class AppWindow(ctk.CTk):
         if callable(close):
             try:
                 close()  # remove os handlers de log do serviço
-            except Exception:  # noqa: BLE001
+            except Exception:
                 log.debug("Erro ao fechar o serviço", exc_info=True)
         self.dispatcher.close()
         try:

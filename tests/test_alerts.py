@@ -1,13 +1,10 @@
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
-import alerts
-import config
-import db
-import notifier
-from text_utils import normalize
+from monitor import alerts, config, db, notifier
+from monitor.text_utils import normalize
 
 
 @pytest.fixture()
@@ -35,7 +32,7 @@ def add_offer(title, price, msg_id=1, link="https://loja.com/p", hours_ago=1, ra
               chat_id=-100):
     return db.insert_offer(
         chat_id=chat_id, chat_title="Promos BR", message_id=msg_id,
-        posted_at=datetime.now(timezone.utc) - timedelta(hours=hours_ago),
+        posted_at=datetime.now(UTC) - timedelta(hours=hours_ago),
         title=title, title_norm=normalize(title), price=price, link=link,
         raw_text=raw if raw is not None else f"🔥 {title}\nPor {price}\n{link}",
     )
@@ -239,7 +236,7 @@ def test_alert_dataclass_has_query_norm(env):
     assert db.list_alerts()[0].query_norm == "cafe pilao"
 
 
-# ---------------------------------------------------------------- falha de envio (fix 1)
+# ---------------------------------------------------------------- falha de envio
 def test_failed_send_removes_hit_and_allows_retry(env, monkeypatch):
     run(alerts.handle_command("/alerta ps5 3000"))
     oid = add_offer("Console PS5", 2500.0, msg_id=20)
@@ -280,7 +277,7 @@ def test_delete_alert_hit(env):
     assert db.record_alert_hit(1, 1) is True
 
 
-# ---------------------------------------------------------------- dedup (fix 6)
+# ---------------------------------------------------------------- dedup
 def test_same_message_same_price_different_titles_both_stored(env):
     a = add_offer("Fone JBL Tune 520", 199.0, msg_id=30)
     b = add_offer("Fone JBL Tune 720", 199.0, msg_id=30)
@@ -306,7 +303,7 @@ def test_repost_after_window_is_sent(env):
     run(alerts.handle_command("/alerta ps5 3000"))
     o1 = add_offer("Console PS5 Slim", 2500.0, msg_id=41, chat_id=-100)
     run(alerts.check_offer(o1, "Console PS5 Slim", 2500.0, None, "Grupo A", ""))
-    old = (datetime.now(timezone.utc) - timedelta(hours=13)).isoformat()
+    old = (datetime.now(UTC) - timedelta(hours=13)).isoformat()
     db.get_conn().execute("UPDATE alert_hits SET sent_at = ?", (old,))
     db.get_conn().commit()
     o2 = add_offer("Console PS5 Slim", 2500.0, msg_id=79, chat_id=-200)
@@ -317,7 +314,7 @@ def test_repost_after_window_is_sent(env):
 def test_recent_hit_exists_per_alert(env):
     run(alerts.handle_command("/alerta ps5 3000"))
     oid = add_offer("Console PS5", 2500.0, msg_id=42)
-    since = datetime.now(timezone.utc) - timedelta(hours=12)
+    since = datetime.now(UTC) - timedelta(hours=12)
     assert not db.recent_hit_exists(1, normalize("Console PS5"), 2500.0, since)
     db.record_alert_hit(1, oid)
     assert db.recent_hit_exists(1, normalize("Console PS5"), 2500.0, since)
@@ -325,12 +322,12 @@ def test_recent_hit_exists_per_alert(env):
     assert not db.recent_hit_exists(1, normalize("Console PS5"), 2499.0, since)
 
 
-# ---------------------------------------------------------------- markdown (fix 3)
+# ---------------------------------------------------------------- markdown
 def test_alert_replies_are_markdown_safe(env):
     reply = run(alerts.handle_command("/alerta fone __jbl__ 300"))
     assert "__" not in reply
     db.insert_offer(chat_id=-1, chat_title="Canal `x` **top**", message_id=50,
-                    posted_at=datetime.now(timezone.utc), title="Fone [JBL] **promo**",
+                    posted_at=datetime.now(UTC), title="Fone [JBL] **promo**",
                     title_norm=normalize("Fone [JBL] **promo**"), price=199.0,
                     link="https://loja.com/a__b", raw_text="Fone JBL")
     reply = run(alerts.handle_command("/alerta fone jbl 300"))

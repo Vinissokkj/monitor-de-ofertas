@@ -12,14 +12,13 @@ RADAR_TITLE = "Radar de Preços"
 FONT_FAMILY = "Segoe UI"
 FONT_MONO = "Consolas"
 
-# Cores no formato (claro, escuro) aceito pelo customtkinter — paleta dark-first "Radar de Preços" (v0)
+# Cores no formato (claro, escuro) aceito pelo customtkinter
 BG_APP = ("#f8fafc", "#0e1116")
 SURFACE = ("#f1f5f9", "#161a22")
 SURFACE_ALT = ("#e2e8f0", "#1c212b")
 CARD_BG = ("#ffffff", "#161a22")
 CARD_HOVER = ("#f8fafc", "#1f2530")
 CARD_BORDER = ("#e5e7eb", "#262b36")
-CARD_BORDER_SUBTLE = ("#f1f5f9", "#1f2530")
 INPUT_BORDER = ("#d1d5db", "#323846")
 
 TEXT_PRIMARY = ("#0f172a", "#f3f4f6")
@@ -32,15 +31,12 @@ PRIMARY = ACCENT
 PRIMARY_FG = ("#ffffff", "#172608")
 PRIMARY_HOVER = ("#4d7c0f", "#bef264")
 PRICE_GOOD = ("#059669", "#a3e635")
-SUCCESS = PRICE_GOOD
 WARNING = ("#d97706", "#f5b841")
 DANGER = ("#dc2626", "#ef5b50")
 
 BANNER_BG = ("#fef3c7", "#2e2412")
 BANNER_TEXT = ("#78350f", "#f5b841")
 LINK = ("#2563eb", "#a3e635")
-TABLE_BG = ("#ffffff", "#161a22")
-TABLE_ALT_BG = ("#f8fafc", "#1c212b")
 
 RADIUS_CARD = 12
 RADIUS_CONTROL = 8
@@ -107,11 +103,11 @@ CHART_COLORS = {
 def resource_path(relative: str) -> Path:
     """Caminho de um recurso empacotado (funciona no PyInstaller via sys._MEIPASS)."""
     base = getattr(sys, "_MEIPASS", None)
-    root = Path(base) if base else Path(__file__).resolve().parent.parent
+    root = Path(base) if base else Path(__file__).resolve().parents[2]
     return root / relative
 
 
-ICON_PATH = "gui/assets/icon.ico"
+ICON_PATH = "monitor/gui/assets/icon.ico"
 
 
 def is_dark() -> bool:

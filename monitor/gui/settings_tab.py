@@ -2,12 +2,12 @@
 from __future__ import annotations
 
 import webbrowser
+from collections.abc import Callable
 from tkinter import messagebox
-from typing import Callable
 
 import customtkinter as ctk
 
-from gui import theme
+from monitor.gui import theme
 
 SECRET_KEYS = {"TELEGRAM_API_HASH", "TELEGRAM_BOT_TOKEN", "CALLMEBOT_APIKEY",
                "TWILIO_AUTH_TOKEN"}

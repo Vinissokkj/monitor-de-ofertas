@@ -2,19 +2,14 @@
 from __future__ import annotations
 
 import gc
-import sys
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-import config  # noqa: E402
-import db  # noqa: E402
-from gui.backend import RealBackend  # noqa: E402
-from gui.helpers import (  # noqa: E402
+from monitor import config, db
+from monitor.gui.backend import RealBackend
+from monitor.gui.helpers import (
     classify_offer_badges,
     compute_discount_pct,
     compute_radar_kpis,
@@ -108,7 +103,7 @@ def test_compute_radar_kpis_empty_and_populated():
     assert empty_kpis[2].value == "—"
     assert empty_kpis[3].value == "—"
 
-    now = datetime(2026, 11, 15, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 11, 15, 12, 0, tzinfo=UTC)
     offers = [
         _Offer(now - timedelta(hours=3), 1000.0, chat_title="Grupo A"),
         _Offer(now - timedelta(hours=2), 1000.0, chat_title="Grupo B"),
@@ -123,7 +118,7 @@ def test_compute_radar_kpis_empty_and_populated():
 
 
 def test_filter_and_sort_offers():
-    now = datetime(2026, 11, 15, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 11, 15, 12, 0, tzinfo=UTC)
     o_high = _Offer(now - timedelta(minutes=10), 1000.0, title="High")
     o_mid = _Offer(now - timedelta(minutes=20), 850.0, title="Mid")
     o_low = _Offer(now - timedelta(minutes=30), 700.0, title="Low")
@@ -186,8 +181,8 @@ def test_real_backend_record_price_and_recent_offers(temp_db):
 
 # ------------------------------------------------------------------ gui/widgets.py & gui/chart.py
 def test_widgets_and_price_chart(tk_root):
-    from gui.chart import PriceChart
-    from gui.widgets import BadgePill, KpiCard, OfferCard, SparklineCanvas
+    from monitor.gui.chart import PriceChart
+    from monitor.gui.widgets import BadgePill, KpiCard, OfferCard, SparklineCanvas
 
     spark = SparklineCanvas(tk_root, prices=[300.0, 280.0, 250.0])
     spark.pack()
@@ -207,7 +202,7 @@ def test_widgets_and_price_chart(tk_root):
     assert kpi.value_label.cget("text") == "5"
     assert kpi.subtitle_label.cget("text") == "atualizado"
 
-    now = datetime(2026, 11, 15, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 11, 15, 12, 0, tzinfo=UTC)
     offer = _Offer(now, 249.90, title="Air Fryer 4L", chat_title="Promobit")
     clicked = []
     card = OfferCard(
@@ -238,9 +233,9 @@ def test_widgets_and_price_chart(tk_root):
 
 # ------------------------------------------------------------------ gui/dialogs.py
 def test_radar_dialogs_instantiate_and_submit(tk_root):
-    from gui.dialogs import HistoryDetailDialog, NewAlertDialog, RecordPriceDialog
+    from monitor.gui.dialogs import HistoryDetailDialog, NewAlertDialog, RecordPriceDialog
 
-    now = datetime(2026, 11, 15, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 11, 15, 12, 0, tzinfo=UTC)
     offers = [_Offer(now - timedelta(hours=2), 310.0), _Offer(now, 279.0)]
 
     hist_dlg = HistoryDetailDialog(
@@ -282,7 +277,8 @@ def test_radar_dialogs_instantiate_and_submit(tk_root):
 # ------------------------------------------------------------------ service._ensure_valid_telethon_session
 def test_ensure_valid_telethon_session(tmp_path):
     import sqlite3
-    from service import _ensure_valid_telethon_session
+
+    from monitor.service import _ensure_valid_telethon_session
 
     broken_base = tmp_path / "broken"
     broken_file = tmp_path / "broken.session"

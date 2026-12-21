@@ -20,24 +20,27 @@ import math
 import sqlite3
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from telethon import TelegramClient
-from telethon.errors import (ApiIdInvalidError, FloodWaitError, PasswordHashInvalidError,
-                             PhoneCodeExpiredError, PhoneCodeInvalidError,
-                             PhoneNumberBannedError, PhoneNumberInvalidError,
-                             SessionPasswordNeededError)
+from telethon.errors import (
+    ApiIdInvalidError,
+    FloodWaitError,
+    PasswordHashInvalidError,
+    PhoneCodeExpiredError,
+    PhoneCodeInvalidError,
+    PhoneNumberBannedError,
+    PhoneNumberInvalidError,
+    SessionPasswordNeededError,
+)
 from telethon.utils import get_display_name
 
-import config
-import db
-import main
-import notifier
+from monitor import config, db, main, notifier
 
-log = logging.getLogger("service")
+log = logging.getLogger(__name__)
 
-FORWARDED_LOGGERS = ("bot", "alerts", "notifier", "service")
+FORWARDED_LOGGERS = ("monitor.main", "monitor.alerts", "monitor.notifier", "monitor.service")
 MAX_ATTEMPTS = 3
 STOP_TIMEOUT = 10.0
 DISCONNECT_TIMEOUT = 5.0
@@ -164,7 +167,6 @@ class BotService:
                  on_new_offers: Callable[[int], None] | None = None,
                  ) -> None:
         self._on_state = on_state
-        self._on_log = on_log
         self._on_new_offers = on_new_offers
         self._state = STATE_STOPPED
         self._account_name: str | None = None
@@ -211,7 +213,7 @@ class BotService:
         self._state = state
         try:
             self._on_state(state, detail)
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.debug("Erro no callback on_state", exc_info=True)
 
     def _new_offers(self, n: int) -> None:
@@ -219,7 +221,7 @@ class BotService:
             return
         try:
             self._on_new_offers(n)
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.debug("Erro no callback on_new_offers", exc_info=True)
 
     # ------------------------------------------------------------ ciclo de vida
@@ -315,7 +317,7 @@ class BotService:
                 final_state, final_detail = loop.run_until_complete(task)
             except asyncio.CancelledError:
                 final_state, final_detail = STATE_STOPPED, ""
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 log.exception("Erro inesperado no monitor do Telegram")
                 final_state, final_detail = STATE_ERROR, f"Erro inesperado: {e}"
         finally:
@@ -385,7 +387,7 @@ class BotService:
             self._reached_connected = False
             try:
                 result = await self._session(ask_phone, ask_code, ask_password)
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 if not is_network_error(e):
                     raise
                 log.warning("Conexão com o Telegram perdida (%s: %s)", type(e).__name__, e)
@@ -412,7 +414,7 @@ class BotService:
         try:
             try:
                 await client.connect()
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 if is_network_error(e):
                     raise
                 log.error("Falha ao conectar ao Telegram: %s", e)
@@ -432,7 +434,7 @@ class BotService:
             if getattr(me, "bot", False):
                 try:
                     await client.log_out()  # apaga a sessão de bot
-                except Exception:  # noqa: BLE001
+                except Exception:
                     log.exception("Erro ao sair da sessão de bot")
                 log.error(main.BOT_SESSION_MSG)
                 return STATE_ERROR, main.BOT_SESSION_MSG
@@ -537,7 +539,7 @@ async def _disconnect(client) -> None:
             if cancelled or task.done():
                 raise
             cancelled = True  # termina o disconnect e depois repassa o cancelamento
-        except Exception:  # noqa: BLE001 (inclui TimeoutError)
+        except Exception:
             log.debug("Erro/tempo esgotado ao desconectar", exc_info=True)
             break
     if cancelled:

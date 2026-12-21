@@ -1,19 +1,17 @@
 """Busca por search_norm, tabela messages, migração (reparse) e diagnóstico do backfill."""
 import asyncio
 import sqlite3
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
 
-import config
-import db
-import main
-import parser as offer_parser
-from history import get_history_data
-from text_utils import normalize
+from monitor import config, db, main
+from monitor import parser as offer_parser
+from monitor.history import get_history_data
+from monitor.text_utils import normalize
 
-NOW = datetime(2026, 11, 15, 15, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 15, 15, 0, tzinfo=UTC)
 
 S25_HOOK = (
     "ESSE ACHADO TÁ VALENDO MUITO 📱\n"
@@ -75,7 +73,7 @@ def test_search_multi_offer_message_uses_only_title():
            "🎧 AirPods Pro 2ª geração\n💰 R$ 1.499\n🔗 https://a.co/a")
     offers = offer_parser.extract_offers(raw)
     assert len(offers) == 2
-    for i, o in enumerate(offers):
+    for o in offers:
         db.insert_offer(1, "G", 10, NOW, o.title, normalize(o.title), o.price, o.link, raw,
                         search_norm=db.build_search_norm(o.title, raw, multi=True))
     assert [o.price for o in db.search_offers(["airpods"], NOW - timedelta(days=1))] == [1499.0]
@@ -179,7 +177,7 @@ def test_backfill_dialog_logs_group_summary(caplog):
 
     d = SimpleNamespace(entity="grupo de teste", id=1, name="grupo de teste")
     import logging
-    caplog.set_level(logging.INFO, logger="bot")
+    caplog.set_level(logging.INFO, logger="monitor.main")
     new = asyncio.run(main.backfill_dialog(Client(), d, NOW - timedelta(days=1)))
     assert new == 1
     assert "3 mensagens lidas (2 com texto), 1 ofertas (1 sem preço reconhecido)" in caplog.text

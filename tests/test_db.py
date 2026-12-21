@@ -1,13 +1,12 @@
 """db.get_conn thread-safe e db.claim_alert_hit."""
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
-import config
-import db
-from text_utils import normalize
+from monitor import config, db
+from monitor.text_utils import normalize
 
 
 @pytest.fixture(autouse=True)
@@ -58,12 +57,12 @@ def test_get_conn_concurrent_first_use_opens_one_connection(monkeypatch):
 
 def _offer(title, price, msg_id):
     return db.insert_offer(chat_id=-1, chat_title="G", message_id=msg_id,
-                           posted_at=datetime.now(timezone.utc), title=title,
+                           posted_at=datetime.now(UTC), title=title,
                            title_norm=normalize(title), price=price, link=None, raw_text=title)
 
 
 def test_claim_alert_hit():
-    since = datetime.now(timezone.utc) - timedelta(hours=12)
+    since = datetime.now(UTC) - timedelta(hours=12)
     o1 = _offer("Console PS5", 2500.0, 1)
     o2 = _offer("Console PS5", 2500.0, 2)  # repost
     o3 = _offer("Console PS5", 2400.0, 3)  # outro preço
@@ -76,7 +75,7 @@ def test_claim_alert_hit():
 
 
 def test_claim_alert_hit_is_atomic_across_threads():
-    since = datetime.now(timezone.utc) - timedelta(hours=12)
+    since = datetime.now(UTC) - timedelta(hours=12)
     ids = [_offer("Console PS5", 2500.0, i) for i in range(1, 9)]
     t = normalize("Console PS5")
     barrier = threading.Barrier(len(ids))

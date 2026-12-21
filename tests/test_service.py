@@ -8,11 +8,7 @@ import pytest
 from telethon.errors import PhoneCodeInvalidError, SessionPasswordNeededError
 from telethon.tl.types import User
 
-import config
-import db
-import main
-import notifier
-import service
+from monitor import config, db, main, notifier, service
 
 
 class FakeClient:

@@ -1,4 +1,4 @@
-"""Camada de persistência (SQLite). Contrato compartilhado entre os módulos.
+"""Camada de persistência (SQLite).
 
 Tabelas:
   offers    -> cada preço encontrado numa mensagem de grupo de ofertas
@@ -14,9 +14,9 @@ import math
 import sqlite3
 import threading
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-import config
+from monitor import config
 
 _lock = threading.Lock()
 _init_lock = threading.Lock()  # só para criar a conexão (get_conn é chamada com _lock retido)
@@ -131,10 +131,10 @@ def build_search_norm(title: str, raw_text: str, multi: bool = False) -> str:
     """Texto normalizado usado na busca: título + bloco do produto da mensagem (as linhas
     antes do preço, sem links/descrições longas). Em mensagens com várias ofertas, só o
     título (o bloco misturaria produtos diferentes)."""
-    from text_utils import normalize
+    from monitor.text_utils import normalize
     if multi or not raw_text:
         return normalize(title or "")
-    import parser as offer_parser
+    from monitor import parser as offer_parser
     return normalize(f"{title or ''} {offer_parser.product_block(raw_text)}")
 
 
@@ -152,8 +152,8 @@ def reparse_offers(conn: sqlite3.Connection) -> dict:
     controla a transação). Atualiza title/title_norm quando a mensagem, reprocessada, tem
     exatamente uma oferta com o mesmo preço da linha; recalcula search_norm de todas.
     Nunca apaga linhas. Retorna contadores."""
-    import parser as offer_parser
-    from text_utils import normalize
+    from monitor import parser as offer_parser
+    from monitor.text_utils import normalize
 
     rows = conn.execute(
         "SELECT id, chat_id, message_id, title, title_norm, price, raw_text FROM offers"
@@ -206,7 +206,7 @@ def _migrate(conn: sqlite3.Connection) -> None:
     no meio), nada é gravado e a migração roda de novo na próxima inicialização."""
     import logging
 
-    import parser as offer_parser
+    from monitor import parser as offer_parser
 
     log = logging.getLogger(__name__)
     cols = {r[1] for r in conn.execute("PRAGMA table_info(offers)")}
@@ -237,7 +237,7 @@ def _migrate(conn: sqlite3.Connection) -> None:
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _row_to_offer(r: sqlite3.Row) -> Offer:
@@ -270,7 +270,7 @@ def insert_offer(chat_id: int, chat_title: str, message_id: int, posted_at: date
         cur = get_conn().execute(
             "INSERT OR IGNORE INTO offers (chat_id, chat_title, message_id, posted_at, title,"
             " title_norm, price, link, raw_text, search_norm) VALUES (?,?,?,?,?,?,?,?,?,?)",
-            (chat_id, chat_title, message_id, posted_at.astimezone(timezone.utc).isoformat(),
+            (chat_id, chat_title, message_id, posted_at.astimezone(UTC).isoformat(),
              title, title_norm, price, link, raw_text, search_norm),
         )
         get_conn().commit()
@@ -286,7 +286,7 @@ def insert_manual_offer(
     raw_text: str | None = None,
 ) -> int:
     """Registra uma observação manual de preço (chat_id=0) e retorna o id da oferta."""
-    from text_utils import normalize
+    from monitor.text_utils import normalize
 
     clean_title = " ".join((title or "").split())
     title_norm = normalize(clean_title)
@@ -302,7 +302,7 @@ def insert_manual_offer(
     clean_chat_title = " ".join((chat_title or "").split()) or "Manual"
     clean_link = (link or "").strip() or None
     clean_raw = (raw_text if raw_text is not None else clean_title).strip() or clean_title
-    ts = (posted_at or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    ts = (posted_at or datetime.now(UTC)).astimezone(UTC)
 
     with _lock:
         conn = get_conn()
@@ -344,7 +344,7 @@ def recent_offers(limit: int = 50, since: datetime | None = None) -> list[Offer]
         else:
             rows = conn.execute(
                 "SELECT * FROM offers WHERE posted_at >= ? ORDER BY posted_at DESC, id DESC LIMIT ?",
-                (since.astimezone(timezone.utc).isoformat(), int(limit)),
+                (since.astimezone(UTC).isoformat(), int(limit)),
             )
         return [_row_to_offer(r) for r in rows]
 
@@ -365,7 +365,7 @@ def search_offers(terms_norm: list[str], since: datetime) -> list[Offer]:
     da mensagem) contém TODOS os termos (AND, substring)."""
     where, terms_params = _like_terms(terms_norm)
     sql = "SELECT * FROM offers WHERE posted_at >= ?" + where + " ORDER BY posted_at DESC"
-    params: list = [since.astimezone(timezone.utc).isoformat(), *terms_params]
+    params: list = [since.astimezone(UTC).isoformat(), *terms_params]
     with _lock:
         return [_row_to_offer(r) for r in get_conn().execute(sql, params)]
 
@@ -429,7 +429,7 @@ def _recent_hit(conn: sqlite3.Connection, alert_id: int, title_norm: str, price:
         "SELECT 1 FROM alert_hits h JOIN offers o ON o.id = h.offer_id"
         " WHERE h.alert_id = ? AND o.title_norm = ? AND ABS(o.price - ?) < 0.005"
         " AND h.sent_at >= ? LIMIT 1",
-        (alert_id, title_norm, price, since.astimezone(timezone.utc).isoformat()),
+        (alert_id, title_norm, price, since.astimezone(UTC).isoformat()),
     ).fetchone()
     return r is not None
 
@@ -484,7 +484,7 @@ def suggest_titles(prefix: str, limit: int = 8) -> list[str]:
     """Títulos distintos (mais recentes primeiro) cujo texto de busca (search_norm =
     título + bloco do produto) contém todas as palavras digitadas. [] se < 2 caracteres.
     `limit` é limitado a SUGGEST_MAX."""
-    from text_utils import normalize
+    from monitor.text_utils import normalize
 
     norm = normalize(prefix or "")
     if len(norm) < 2 or limit <= 0:
@@ -509,7 +509,7 @@ def insert_message(chat_id: int, message_id: int, chat_title: str, posted_at: da
             " VALUES (?,?,?,?,?,?) ON CONFLICT(chat_id, message_id) DO UPDATE SET"
             " chat_title = excluded.chat_title, text = excluded.text,"
             " parsed_count = excluded.parsed_count",
-            (chat_id, message_id, chat_title, posted_at.astimezone(timezone.utc).isoformat(),
+            (chat_id, message_id, chat_title, posted_at.astimezone(UTC).isoformat(),
              text, int(parsed_count)),
         )
         conn.commit()

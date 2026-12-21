@@ -1,17 +1,12 @@
-import sys
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from monitor import config, db
+from monitor.history import md_safe, price_history
+from monitor.text_utils import normalize
 
-import config  # noqa: E402
-import db  # noqa: E402
-from history import md_safe, price_history  # noqa: E402
-from text_utils import normalize  # noqa: E402
-
-NOW = datetime(2026, 11, 15, 15, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 15, 15, 0, tzinfo=UTC)
 
 
 @pytest.fixture(autouse=True)

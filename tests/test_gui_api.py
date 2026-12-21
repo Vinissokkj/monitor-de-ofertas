@@ -1,17 +1,15 @@
 """APIs extras para a GUI: history.get_history_data, db.stats/suggest_titles,
 alerts.create_alert."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from itertools import count
 
 import pytest
 
-import alerts
-import config
-import db
-from history import get_history_data
-from text_utils import normalize
+from monitor import alerts, config, db
+from monitor.history import get_history_data
+from monitor.text_utils import normalize
 
-NOW = datetime(2026, 11, 15, 15, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 15, 15, 0, tzinfo=UTC)
 _ids = count(1)
 
 

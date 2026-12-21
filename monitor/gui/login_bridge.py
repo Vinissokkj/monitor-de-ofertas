@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 log = logging.getLogger(__name__)
 
@@ -93,7 +93,7 @@ class LoginBridge:
         def open_dialog() -> None:
             try:
                 self._prompt(kind, pending.resolve)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 log.exception("Falha ao abrir diálogo de login")
                 pending.resolve(None)
 

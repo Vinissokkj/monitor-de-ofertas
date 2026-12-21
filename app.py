@@ -1,4 +1,4 @@
-"""Monitor de Ofertas — interface gráfica (ponto de entrada do .exe).
+"""Monitor de Ofertas — interface gráfica (ponto de entrada).
 
 Uso:  python app.py
 Variáveis de ambiente:
@@ -15,10 +15,10 @@ from tkinter import messagebox
 
 import customtkinter as ctk
 
-import config
-import main as bot_main
-from gui.app_window import AppWindow
-from gui.backend import RealBackend
+from monitor import config
+from monitor import main as bot_main
+from monitor.gui.app_window import AppWindow
+from monitor.gui.backend import RealBackend
 
 log = logging.getLogger("app")
 
@@ -53,7 +53,7 @@ def acquire_single_instance() -> bool:
         kernel32.CreateMutexW.restype = wintypes.HANDLE
         kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
         handle, exists = is_already_running(kernel32.CreateMutexW, ctypes.get_last_error)
-    except Exception:  # noqa: BLE001 - na dúvida, deixa abrir
+    except Exception:
         log.warning("Não foi possível criar a trava de instância única", exc_info=True)
         return True
     _instance_mutex = handle
@@ -67,7 +67,7 @@ def setup_logging() -> None:
     redireciona para os.devnull antes, para o StreamHandler não falhar."""
     for name in ("stdout", "stderr"):
         if getattr(sys, name) is None:
-            setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115
+            setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))
     bot_main.setup_logging()
     logging.getLogger("matplotlib").setLevel(logging.WARNING)
     logging.getLogger("PIL").setLevel(logging.WARNING)

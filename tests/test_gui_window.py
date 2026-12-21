@@ -4,7 +4,7 @@ import gc
 import time
 import tkinter
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -97,7 +97,7 @@ class FakeBackend:
     def __init__(self, configured=True):
         self.configured = configured
         self.saved = None
-        self.alerts = [Alert(1, "iphone 15", 3500.0, datetime.now(timezone.utc))]
+        self.alerts = [Alert(1, "iphone 15", 3500.0, datetime.now(UTC))]
         self.service = None
 
     def config_values(self):
@@ -111,7 +111,7 @@ class FakeBackend:
         return self.configured
 
     def history(self, query):
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         offers = [Offer(now - timedelta(days=d, hours=1), p)
                   for d, p in [(20, 399.9), (10, 349.9), (5, 299.9), (0, 319.9)]]
         w = Window("Últimos 30 dias", 30, 4, 299.9, 342.4, 399.9, 319.9, offers[2], offers[3])
@@ -122,13 +122,13 @@ class FakeBackend:
         return ["Air Fryer Mondial 4L", "Air Fryer Philco"]
 
     def stats(self):
-        return {"total_offers": 4, "groups": 1, "last_offer_at": datetime.now(timezone.utc)}
+        return {"total_offers": 4, "groups": 1, "last_offer_at": datetime.now(UTC)}
 
     def list_alerts(self):
         return list(self.alerts)
 
     def create_alert(self, query, price):
-        self.alerts.append(Alert(len(self.alerts) + 1, query, price, datetime.now(timezone.utc)))
+        self.alerts.append(Alert(len(self.alerts) + 1, query, price, datetime.now(UTC)))
         return len(self.alerts)
 
     def deactivate_alert(self, alert_id):
@@ -157,7 +157,7 @@ def pump(win, until=lambda: True, timeout=5.0):
 
 @pytest.fixture
 def window_factory():
-    from gui.app_window import AppWindow
+    from monitor.gui.app_window import AppWindow
     created = []
 
     def make(backend, autostart=False):
@@ -263,7 +263,7 @@ class _FakeDialog:
 
 
 def test_login_error_only_cached_inside_login_flow(window_factory, monkeypatch):
-    import gui.app_window as app_window
+    import monitor.gui.app_window as app_window
     monkeypatch.setattr(_FakeDialog, "errors", [])
     monkeypatch.setattr(app_window, "LoginDialog", _FakeDialog)
     backend = FakeBackend()
@@ -298,7 +298,7 @@ def test_connect_clears_cached_login_error(window_factory):
 
 
 def test_send_test_timeout_resets_button(window_factory, monkeypatch):
-    import gui.alerts_tab as alerts_tab
+    import monitor.gui.alerts_tab as alerts_tab
     backend = FakeBackend()
     win = window_factory(backend)
     errors = []

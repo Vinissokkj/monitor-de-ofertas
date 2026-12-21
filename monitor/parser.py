@@ -18,7 +18,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-from text_utils import normalize
+from monitor.text_utils import normalize
 
 # Aumente ao mudar heurísticas: na próxima inicialização, db reprocessa os títulos
 # das ofertas guardadas (db._migrate / db.reparse_offers).

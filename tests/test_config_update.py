@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from dotenv import dotenv_values
 
-import config
+from monitor import config
 
 ENV = (
     "# comentário do topo\r\n"
@@ -11,7 +11,7 @@ ENV = (
     "\r\n"
     "# token do bot\r\n"
     "TELEGRAM_BOT_TOKEN=\r\n"
-    "# DB_PATH=C:\\Bot\\ofertas.db\r\n"
+    "# DB_PATH=C:\\dados\\ofertas.db\r\n"
     "OUTRA=valor\r\n"
 )
 
@@ -37,7 +37,7 @@ def test_update_preserves_comments_and_appends(env_file):
     assert lines[2] == ""
     assert lines[3] == "# token do bot"
     assert lines[4] == "TELEGRAM_BOT_TOKEN=1:abc"
-    assert lines[5] == "# DB_PATH=C:\\Bot\\ofertas.db"
+    assert lines[5] == "# DB_PATH=C:\\dados\\ofertas.db"
     assert lines[6] == "OUTRA=valor"
     assert lines[7:] == ["BACKFILL_DAYS=15", 'TWILIO_AUTH_TOKEN="tok #x"']
     assert text.count("\r\n") == len(lines)  # mantém o estilo de quebra de linha
@@ -121,8 +121,7 @@ def test_secret_with_dollar_brace_round_trips(env_file, monkeypatch):
 
 # ---------------------------------------------------------------- pasta de dados
 def test_resolve_base_dir_source_mode(tmp_path):
-    src = tmp_path / "config.py"
-    assert config.resolve_base_dir(False, "ignored.exe", str(src)) == tmp_path
+    assert config.resolve_base_dir(False, "ignored.exe", tmp_path) == tmp_path
 
 
 def test_resolve_base_dir_frozen_writable(tmp_path):

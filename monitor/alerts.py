@@ -15,17 +15,15 @@ import asyncio
 import logging
 import math
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-import db
-import notifier
-from text_utils import fmt_brl, md_safe, normalize, terms
+from monitor import db, notifier
+from monitor.text_utils import fmt_brl, md_safe, normalize, terms
 
 log = logging.getLogger(__name__)
 
 RAW_FALLBACK_CHARS = 300
 REPOST_DEDUP_WINDOW = timedelta(hours=12)  # mesma promoção repostada em outros grupos
-WHATSAPP_MAX = notifier.MAX_LEN_CALLMEBOT  # (legado)
 
 HELP_TEXT = (
     "🔔 Alertas de preço (aviso no seu bot do Telegram):\n"
@@ -165,7 +163,7 @@ async def handle_command(text: str) -> str | None:
             return await asyncio.to_thread(_cmd_remover, args)
         if cmd in ("testealerta", "testewhats"):
             return await _cmd_testewhats()
-    except Exception:  # noqa: BLE001
+    except Exception:
         log.exception("Erro ao processar comando %r", text)
         return "❌ Erro interno ao processar o comando. Veja o log."
     return None
@@ -183,7 +181,7 @@ def _cmd_alerta(args: str) -> str:
     lines = [f"✅ Alerta #{alert_id} criado: \"{md_safe(query)}\" até {fmt_brl(target)}.",
              "Você será avisado no WhatsApp quando aparecer uma oferta nesse valor."]
 
-    since = datetime.now(timezone.utc) - timedelta(hours=24)
+    since = datetime.now(UTC) - timedelta(hours=24)
     found = [o for o in db.search_offers([], since)
              if o.price <= target and matches(query_norm, o.title, o.raw_text)]
     if found:
@@ -264,7 +262,7 @@ async def check_offer(offer_id: int, title: str, price: float, link: str | None,
     Acessos ao banco rodam em asyncio.to_thread (não travam o event loop do Telegram)."""
     try:
         alerts = await asyncio.to_thread(db.list_alerts, True)
-    except Exception:  # noqa: BLE001
+    except Exception:
         log.exception("Erro ao listar alertas")
         return
     title_norm = normalize(title or "")
@@ -278,7 +276,7 @@ async def check_offer(offer_id: int, title: str, price: float, link: str | None,
             # Checagem de repost + registro do hit numa única chamada (um único lock no
             # banco): atômico mesmo rodando fora do event loop. Registra ANTES de enviar
             # (evita envio duplo concorrente); desfaz se o envio falhar.
-            since = datetime.now(timezone.utc) - REPOST_DEDUP_WINDOW
+            since = datetime.now(UTC) - REPOST_DEDUP_WINDOW
             if not await asyncio.to_thread(db.claim_alert_hit, a.id, offer_id, title_norm,
                                            price, since):
                 log.info("Alerta #%s: oferta %s ignorada (mesma promoção/oferta já avisada "
@@ -295,5 +293,5 @@ async def check_offer(offer_id: int, title: str, price: float, link: str | None,
                     await asyncio.to_thread(db.delete_alert_hit, a.id, offer_id)
             log.info("Alerta #%s disparou para oferta %s (%s) — notificação %s",
                      a.id, offer_id, fmt_brl(price), "enviado" if ok else "FALHOU")
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.exception("Erro ao checar alerta #%s para oferta %s", a.id, offer_id)

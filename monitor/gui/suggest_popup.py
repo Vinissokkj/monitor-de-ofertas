@@ -13,11 +13,11 @@ from __future__ import annotations
 
 import tkinter as tk
 import tkinter.font as tkfont
-from typing import Callable, Sequence
+from collections.abc import Callable, Sequence
 
 import customtkinter as ctk
 
-from gui import theme
+from monitor.gui import theme
 
 SUGGEST_LIMIT = 50
 VISIBLE_ROWS = 10
@@ -142,10 +142,6 @@ class SuggestPopup(tk.Frame):
     def selected_index(self) -> int | None:
         sel = self.listbox.curselection()
         return int(sel[0]) if sel else None
-
-    def selected_title(self) -> str | None:
-        i = self.selected_index()
-        return self.items[i] if i is not None and i < len(self.items) else None
 
     def contains(self, widget) -> bool:
         path = str(widget)

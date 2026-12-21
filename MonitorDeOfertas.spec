@@ -13,7 +13,7 @@ VERSION_STR = ".".join(map(str, VERSION))
 datas = []
 datas += collect_data_files("customtkinter")          # temas .json, fontes, ícones
 datas += collect_data_files("tzdata")                 # zoneinfo: America/Sao_Paulo no Windows
-datas += [("gui/assets", "gui/assets")]               # icon.ico (theme.resource_path)
+datas += [("monitor/gui/assets", "monitor/gui/assets")]               # icon.ico (theme.resource_path)
 
 hiddenimports = []
 hiddenimports += collect_submodules("tzdata")          # zoneinfo importa tzdata.zoneinfo.* por nome
@@ -95,6 +95,6 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon="gui/assets/icon.ico",
+    icon="monitor/gui/assets/icon.ico",
     version=version_info,
 )

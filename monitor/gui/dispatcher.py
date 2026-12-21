@@ -8,7 +8,8 @@ from __future__ import annotations
 import logging
 import queue
 import threading
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 log = logging.getLogger(__name__)
 
@@ -34,7 +35,7 @@ class UiDispatcher:
         def runner() -> None:
             try:
                 result = work()
-            except BaseException as exc:  # noqa: BLE001
+            except BaseException as exc:
                 log.exception("Erro em tarefa em segundo plano (%s)", name)
                 if on_error is not None:
                     self.post(lambda err=exc: on_error(err))  # `exc` some após o except
@@ -58,7 +59,7 @@ class UiDispatcher:
             n += 1
             try:
                 fn()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 log.exception("Erro ao executar tarefa na interface")
         return n
 

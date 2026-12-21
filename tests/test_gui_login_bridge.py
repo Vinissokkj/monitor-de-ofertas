@@ -2,8 +2,8 @@
 import threading
 import time
 
-from gui.dispatcher import UiDispatcher
-from gui.login_bridge import CODE, PASSWORD, PHONE, LoginBridge
+from monitor.gui.dispatcher import UiDispatcher
+from monitor.gui.login_bridge import CODE, PASSWORD, PHONE, LoginBridge
 
 
 class FakeUi:

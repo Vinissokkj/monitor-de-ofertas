@@ -4,9 +4,7 @@ from types import SimpleNamespace
 import pytest
 from telethon.errors import FloodWaitError
 
-import config
-import db
-import main
+from monitor import config, db, main
 
 
 @pytest.fixture(autouse=True)
@@ -38,7 +36,7 @@ class FakeClient:
             yield d
 
 
-# ---------------------------------------------------------------- backfill (fix 5)
+# ---------------------------------------------------------------- backfill
 def test_backfill_all_ok_commits_meta(monkeypatch):
     async def ok(client, d, cutoff):
         return 2
@@ -88,7 +86,7 @@ def test_backfill_dialog_retrying_flag(monkeypatch):
     assert asyncio.run(main.backfill_dialog_retrying(None, dialog("A"), None)) == (5, True)
 
 
-# ---------------------------------------------------------------- comandos (fix 7)
+# ---------------------------------------------------------------- comandos
 def test_preco_with_newline(monkeypatch):
     seen = []
     monkeypatch.setattr(main, "price_history", lambda q: seen.append(q) or "ok")
@@ -97,7 +95,7 @@ def test_preco_with_newline(monkeypatch):
     assert "Uso" in asyncio.run(main.build_reply("/preco"))
 
 
-# ---------------------------------------------------------------- sent_ids (fix 8)
+# ---------------------------------------------------------------- sent_ids
 def test_sent_ids_bounded():
     bot = main.SavedMessagesBot()
     for i in range(main.SavedMessagesBot.MAX_SENT_IDS + 100):

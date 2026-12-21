@@ -1,11 +1,11 @@
 """Funções puras da GUI: formatação, preço digitado, dados do gráfico, tabela, log."""
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from gui import helpers
-from gui.settings_tab import validate
+from monitor.gui import helpers
+from monitor.gui.settings_tab import validate
 
 
 @dataclass
@@ -31,7 +31,7 @@ class W:
 
 
 def utc(y, m, d, h=12, mi=0):
-    return datetime(y, m, d, h, mi, tzinfo=timezone.utc)
+    return datetime(y, m, d, h, mi, tzinfo=UTC)
 
 
 def test_fmt_money():
@@ -68,7 +68,7 @@ def test_parse_price_input(text, expected):
 
 
 def test_parse_price_input_with_real_parser():
-    alerts = pytest.importorskip("alerts")
+    alerts = pytest.importorskip("monitor.alerts")
     assert helpers.parse_price_input("R$ 3.499,90", alerts.parse_price) == 3499.9
     assert helpers.parse_price_input("299", alerts.parse_price) == 299.0
     assert helpers.parse_price_input("zero", alerts.parse_price) is None

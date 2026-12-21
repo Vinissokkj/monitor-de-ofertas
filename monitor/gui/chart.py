@@ -13,16 +13,16 @@ import customtkinter as ctk
 import matplotlib
 
 matplotlib.use("TkAgg")
-import matplotlib.dates as mdates  # noqa: E402
-import numpy as np  # noqa: E402
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg  # noqa: E402
-from matplotlib.dates import AutoDateLocator, DateFormatter  # noqa: E402
-from matplotlib.figure import Figure  # noqa: E402
-from matplotlib.ticker import FuncFormatter  # noqa: E402
-from matplotlib.transforms import IdentityTransform  # noqa: E402
+import matplotlib.dates as mdates
+import numpy as np
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.dates import AutoDateLocator, DateFormatter
+from matplotlib.figure import Figure
+from matplotlib.ticker import FuncFormatter
+from matplotlib.transforms import IdentityTransform
 
-from gui import theme  # noqa: E402
-from gui.chart_hover import (  # noqa: E402
+from monitor.gui import theme
+from monitor.gui.chart_hover import (
     POINT_RADIUS_PX,
     day_tooltip_text,
     group_offers_by_day,
@@ -31,7 +31,7 @@ from gui.chart_hover import (  # noqa: E402
     offer_tooltip_text,
     place_tooltip,
 )
-from gui.helpers import TZ, ChartData, build_chart_data, fmt_money  # noqa: E402
+from monitor.gui.helpers import TZ, ChartData, build_chart_data, fmt_money
 
 TIP_FONT_SIZE = 8.5
 TIP_PAD = 0.6          # padding do quadro do tooltip (fração do tamanho da fonte)
