@@ -1,19 +1,15 @@
-"""Adaptador entre a interface e os módulos do núcleo (ver docs/CONTRACT_GUI.md).
+"""Adaptador entre a interface e os módulos do núcleo.
 
 A janela recebe um objeto "backend" com esta interface; os testes usam um falso.
 Importações estáticas (sem importlib) para o PyInstaller encontrar tudo.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Callable
 
-import alerts
-import config
-import db
-import history
-import service
+from monitor import alerts, config, db, history, service
 
 
 class RealBackend:
@@ -48,7 +44,7 @@ class RealBackend:
         return db.stats()
 
     def recent_offers(self, limit: int = 50, days: int | None = None) -> list[db.Offer]:
-        since = (datetime.now(timezone.utc) - timedelta(days=days)) if days is not None else None
+        since = (datetime.now(UTC) - timedelta(days=days)) if days is not None else None
         return db.recent_offers(limit=limit, since=since)
 
     def record_price(

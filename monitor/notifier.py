@@ -6,7 +6,6 @@ Backends (config.NOTIFY_BACKEND):
   * twilio    — WhatsApp via Twilio.
 
 `send_notification` nunca levanta exceção: retorna True/False e registra falhas no log.
-`send_whatsapp` é um apelido mantido por compatibilidade.
 """
 from __future__ import annotations
 
@@ -17,7 +16,7 @@ import time
 
 import requests
 
-import config
+from monitor import config
 
 log = logging.getLogger(__name__)
 
@@ -231,6 +230,3 @@ async def send_notification(text: str) -> bool:
         # Sem traceback: poderia conter a URL completa com apikey/token/phone.
         log.error("Notificação: erro inesperado ao enviar: %s", _exc_info(e))
         return False
-
-
-send_whatsapp = send_notification  # compatibilidade

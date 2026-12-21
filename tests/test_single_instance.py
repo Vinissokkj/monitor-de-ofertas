@@ -42,7 +42,7 @@ def test_real_mutex_second_acquire_in_same_process():
     k = ctypes.WinDLL("kernel32", use_last_error=True)
     k.CreateMutexW.restype = wintypes.HANDLE
     k.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
-    name = r"Local\MonitorDeOfertas.Test.%d" % id(k)
+    name = rf"Local\MonitorDeOfertas.Test.{id(k)}"
     h1, e1 = app.is_already_running(k.CreateMutexW, ctypes.get_last_error, name)
     h2, e2 = app.is_already_running(k.CreateMutexW, ctypes.get_last_error, name)
     try:

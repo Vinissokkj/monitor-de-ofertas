@@ -10,8 +10,8 @@ import logging
 import logging.handlers
 import sys
 from collections import deque
-from datetime import datetime, timedelta, timezone
-from typing import Callable
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 
 from telethon import TelegramClient, events
 from telethon.errors import FloodWaitError
@@ -19,13 +19,10 @@ from telethon.tl.custom.message import Message
 from telethon.tl.types import MessageEntityTextUrl
 from telethon.utils import get_display_name
 
-import alerts
-import config
-import db
-import notifier
-import parser as offer_parser
-from history import price_history
-from text_utils import normalize
+from monitor import alerts, config, db, notifier
+from monitor import parser as offer_parser
+from monitor.history import price_history
+from monitor.text_utils import normalize
 
 BOT_PREFIX = "🤖 "
 MAX_MSG_LEN = 4000
@@ -51,7 +48,7 @@ HELP_TEXT = (
     "• /ajuda — mostra esta ajuda\n"
 )
 
-log = logging.getLogger("bot")
+log = logging.getLogger(__name__)
 
 
 # ------------------------------------------------------------------ setup
@@ -86,7 +83,7 @@ def setup_logging() -> None:
 
 def make_client() -> TelegramClient:
     """TelegramClient da conta do usuário com reconexão automática (CLIENT_KWARGS)."""
-    from service import _ensure_valid_telethon_session  # import tardio: service importa main
+    from monitor.service import _ensure_valid_telethon_session  # import tardio: service importa main
     _ensure_valid_telethon_session(config.TELEGRAM_SESSION)
     return TelegramClient(config.TELEGRAM_SESSION, config.TELEGRAM_API_ID,
                           config.TELEGRAM_API_HASH, **CLIENT_KWARGS)
@@ -193,7 +190,7 @@ async def backfill_dialog_retrying(client: TelegramClient, dialog,
                                    cutoff: datetime) -> tuple[int, bool]:
     """Retorna (ofertas novas, sucesso). sucesso=False se o diálogo falhou ou se as
     tentativas após FloodWait se esgotaram."""
-    for attempt in range(3):
+    for _ in range(3):
         try:
             return await backfill_dialog(client, dialog, cutoff), True
         except FloodWaitError as e:
@@ -228,7 +225,7 @@ async def run_backfill(client: TelegramClient, progress: ProgressCallback | None
                        on_new_offers: NewOffersCallback | None = None) -> None:
     """Lê o histórico dos grupos/canais. `progress(i, n)` é chamado antes de cada grupo
     (1..n); `on_new_offers(k)` quando um grupo trouxe k ofertas novas."""
-    started = datetime.now(timezone.utc)
+    started = datetime.now(UTC)
     cutoff = await asyncio.to_thread(backfill_cutoff, started)
     log.info("Backfill iniciado: mensagens desde %s", cutoff.isoformat())
     total = 0
@@ -268,7 +265,7 @@ async def heartbeat() -> None:
         if BackfillState.done:
             try:
                 await asyncio.to_thread(db.set_meta, "last_seen",
-                                        datetime.now(timezone.utc).isoformat())
+                                        datetime.now(UTC).isoformat())
             except Exception:
                 log.exception("Erro ao salvar last_seen")
 

@@ -1,14 +1,14 @@
 """Aba Alertas: lista, criação e remoção de alertas de preço; notificação de teste."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from tkinter import messagebox, ttk
-from typing import Callable
 
 import customtkinter as ctk
 
-from gui import theme
-from gui.dispatcher import UiDispatcher
-from gui.helpers import fmt_datetime, fmt_int, fmt_money, parse_price_input, price_to_input
+from monitor.gui import theme
+from monitor.gui.dispatcher import UiDispatcher
+from monitor.gui.helpers import fmt_datetime, fmt_int, fmt_money, parse_price_input, price_to_input
 
 TEST_TIMEOUT_MS = 25_000  # botão "Enviar notificação de teste" volta ao normal após isso
 

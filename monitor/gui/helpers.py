@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
-from typing import Callable, Iterable, Protocol
+from datetime import UTC, date, datetime
+from typing import Protocol
 from zoneinfo import ZoneInfo
 
-from text_utils import fmt_brl
+from monitor.text_utils import fmt_brl
 
 TZ = ZoneInfo("America/Sao_Paulo")
 EMPTY = "—"
@@ -30,7 +31,7 @@ def fmt_money(value: float | None) -> str:
 
 def to_local(dt: datetime) -> datetime:
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     return dt.astimezone(TZ)
 
 

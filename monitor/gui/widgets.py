@@ -2,12 +2,12 @@
 from __future__ import annotations
 
 import tkinter as tk
-from typing import Callable, Sequence
+from collections.abc import Callable, Sequence
 
 import customtkinter as ctk
 
-from gui import theme
-from gui.helpers import OfferLike, classify_offer_badges, fmt_datetime, fmt_money
+from monitor.gui import theme
+from monitor.gui.helpers import OfferLike, classify_offer_badges, fmt_datetime, fmt_money
 
 _BADGE_STYLES: dict[str, tuple[tuple[str, str], tuple[str, str]]] = {
     "success": (theme.BADGE_SUCCESS_BG, theme.BADGE_SUCCESS_FG),
@@ -227,7 +227,6 @@ class OfferCard(ctk.CTkFrame):
         super().__init__(master, **kwargs)
 
         self.offer = offer
-        self._selected = selected
         self._on_select = on_select
 
         self.grid_columnconfigure(0, weight=1)
@@ -269,7 +268,7 @@ class OfferCard(ctk.CTkFrame):
             min_price=min_price,
             target_price=target_price,
         )
-        self.badges_frame = ctk.CTkFrame(info, fg_color="transparent")
+        self.badges_frame = ctk.CTkFrame(info, fg_color="transparent", height=0)
         self.badges_frame.pack(fill="x", anchor="w")
         self.badge_pills: list[BadgePill] = []
         for b in badges:
@@ -374,5 +373,4 @@ class OfferCard(ctk.CTkFrame):
             self._on_select(self.offer)
 
     def set_selected(self, selected: bool) -> None:
-        self._selected = selected
         self.configure(border_color=theme.ACCENT if selected else theme.CARD_BORDER)

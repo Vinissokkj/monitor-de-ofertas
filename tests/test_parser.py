@@ -1,11 +1,7 @@
-import sys
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-from parser import ParsedOffer, extract_offers  # noqa: E402
+from monitor.parser import ParsedOffer, extract_offers
 
 
 def one(text: str) -> ParsedOffer:
@@ -292,7 +288,7 @@ def test_r_dollar_variants():
 
 
 def test_product_block_for_search():
-    from parser import product_block
+    from monitor.parser import product_block
     text = ("ESSE ACHADO TÁ VALENDO MUITO 📱\nnem que seja de você pra você\n\n"
             "Samsung Galaxy S25 Ultra 5G 256GB 12GB RAM\n\n💵 R$ 4.498 no Pix\n"
             "👉 https://magazineluiza.onelink.me/abc\nCupom lá embaixo s9999")

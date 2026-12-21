@@ -1,4 +1,4 @@
-"""Gera gui/assets/icon.ico (etiqueta de preço com gráfico). Uso: python gui/make_icon.py"""
+"""Gera assets/icon.ico (etiqueta de preço com gráfico). Uso: python -m monitor.gui.make_icon"""
 from __future__ import annotations
 
 from pathlib import Path

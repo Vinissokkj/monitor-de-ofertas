@@ -1,7 +1,7 @@
 """Funções puras da lista de sugestões (gui/suggest_popup.py)."""
 import pytest
 
-from gui import suggest_popup as sp
+from monitor.gui import suggest_popup as sp
 
 
 @pytest.mark.parametrize("delta,rest,expected", [

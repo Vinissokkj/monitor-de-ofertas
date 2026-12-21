@@ -42,11 +42,11 @@ def fallback_data_dir() -> Path:
     return Path(root) / APP_DIR_NAME
 
 
-def resolve_base_dir(frozen: bool, exe_path: str, source_file: str) -> Path:
-    """Pasta de dados: a do .exe (empacotado) ou a do código-fonte. Se o .exe estiver numa
+def resolve_base_dir(frozen: bool, exe_path: str, project_dir: str | Path) -> Path:
+    """Pasta de dados: a do .exe (empacotado) ou a raiz do projeto. Se o .exe estiver numa
     pasta sem permissão de escrita, usa fallback_data_dir() (criada se preciso)."""
     if not frozen:
-        return Path(source_file).resolve().parent
+        return Path(project_dir).resolve()
     exe_dir = Path(exe_path).resolve().parent
     if is_writable_dir(exe_dir):
         return exe_dir
@@ -63,7 +63,8 @@ def load_env(path: Path) -> None:
     load_dotenv(path, interpolate=False)
 
 
-BASE_DIR = resolve_base_dir(bool(getattr(sys, "frozen", False)), sys.executable, __file__)
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = resolve_base_dir(bool(getattr(sys, "frozen", False)), sys.executable, PROJECT_DIR)
 ENV_PATH = BASE_DIR / ".env"
 load_env(ENV_PATH)
 
@@ -95,7 +96,6 @@ DB_PATH = _get("DB_PATH", str(BASE_DIR / "ofertas.db"))
 
 # WhatsApp
 WHATSAPP_PHONE = _get("WHATSAPP_PHONE", "")  # ex.: +55XXXXXXXXXXX (defina no .env)
-WHATSAPP_BACKEND = _get("WHATSAPP_BACKEND", "callmebot")  # (legado) callmebot | twilio
 
 # Notificações de alerta: telegram (padrão) | callmebot | twilio
 NOTIFY_BACKEND = (_get("NOTIFY_BACKEND", "") or "telegram").strip().lower()

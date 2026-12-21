@@ -3,16 +3,16 @@ from __future__ import annotations
 
 import tkinter as tk
 import webbrowser
+from collections.abc import Callable
 from tkinter import ttk
-from typing import Callable
 
 import customtkinter as ctk
 
-from gui import theme
-from gui.chart import PriceChart
-from gui.dialogs import HistoryDetailDialog, NewAlertDialog
-from gui.dispatcher import UiDispatcher
-from gui.helpers import (
+from monitor.gui import theme
+from monitor.gui.chart import PriceChart
+from monitor.gui.dialogs import HistoryDetailDialog, NewAlertDialog
+from monitor.gui.dispatcher import UiDispatcher
+from monitor.gui.helpers import (
     EMPTY,
     card_values,
     compute_radar_kpis,
@@ -21,8 +21,8 @@ from gui.helpers import (
     offer_rows,
     sort_offers,
 )
-from gui.suggest_popup import SUGGEST_LIMIT, SuggestPopup
-from gui.widgets import KpiCard, OfferCard
+from monitor.gui.suggest_popup import SUGGEST_LIMIT, SuggestPopup
+from monitor.gui.widgets import KpiCard, OfferCard
 
 DEBOUNCE_MS = 250
 CARDS_PAGE_SIZE = 15
@@ -417,7 +417,6 @@ class SearchTab(ctk.CTkFrame):
 
     def _build_suggestions(self) -> None:
         self.suggest_popup = SuggestPopup(self, self.entry, on_pick=self._pick_title)
-        self.suggest_box = self.suggest_popup.listbox
 
     @property
     def _suggest_visible(self) -> bool:
@@ -520,9 +519,6 @@ class SearchTab(ctk.CTkFrame):
         else:
             self.search()
         return "break"
-
-    def _pick_suggestion(self, _e=None) -> None:
-        self.suggest_popup.pick()
 
     def _pick_title(self, title: str) -> None:
         self.entry.delete(0, "end")

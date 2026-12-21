@@ -9,14 +9,14 @@ from __future__ import annotations
 
 import bisect
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from typing import Sequence
 from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from gui.helpers import TZ, fmt_count, fmt_money, to_local
+from monitor.gui.helpers import TZ, fmt_count, fmt_money, to_local
 
 WEEKDAYS_PT = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
 TITLE_MAX = 45

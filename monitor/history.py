@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-import db
-from text_utils import fmt_brl, md_safe, terms  # noqa: F401 (md_safe reexportado)
+from monitor import db
+from monitor.text_utils import fmt_brl, md_safe, terms
 
 TZ = ZoneInfo("America/Sao_Paulo")
 WINDOWS: list[tuple[str, timedelta]] = [
@@ -20,7 +20,7 @@ TITLE_MAX = 60
 
 def fmt_dt(dt: datetime) -> str:
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     return dt.astimezone(TZ).strftime("%d/%m %H:%M")
 
 
@@ -73,7 +73,7 @@ def get_history_data(query: str, now: datetime | None = None) -> HistoryData:
     """Dados estruturados do histórico de preços (24h, 7 e 30 dias)."""
     query = (query or "").strip()
     words = terms(query)
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     offers: list[db.Offer] = []
     if words:
         offers = db.search_offers(words, now - WINDOWS[-1][1])
